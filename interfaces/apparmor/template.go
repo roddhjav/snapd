@@ -87,6 +87,20 @@ var templateCommon = `
   #include <abstractions/openssl>
   ###KERNEL_MODULES_AND_FIRMWARE###
 
+  # Htop like programs can send any signals to any processes
+  signal receive                           peer=btop,
+  signal receive                           peer=htop,
+  signal receive                           peer=pkill,
+  signal receive                           peer=top,
+  signal receive set=(cont,term,kill,stop) peer=gnome-system-monitor,
+
+  # Allow to receive termination signal from manager such as sudo, login, shutdown or systemd
+  signal receive                           peer=su,
+  signal receive                           peer=sudo,
+  signal receive set=(cont,term,kill,stop) peer=gnome-shell,
+  signal receive set=(cont,term,kill,stop) peer=login,
+  signal receive set=(cont,term,kill,stop) peer=systemd-shutdown,
+
   # While in later versions of the base abstraction, include this explicitly
   # for series 16 and cross-distro
   /etc/ld.so.preload r,
@@ -425,7 +439,19 @@ var templateCommon = `
       path=/org/freedesktop/DBus
       interface=org.freedesktop.DBus.Introspectable
       member=Introspect
-      peer=(label=unconfined),
+      peer=(label="{dbus-system,dbus-session,unconfined}"),
+  dbus (send)
+      bus=session
+      path=/org/freedesktop/DBus
+      interface=org.freedesktop.DBus.Introspectable
+      member=Introspect
+      peer=(label="dbus-session//&unconfined"),
+  dbus (send)
+      bus=system
+      path=/org/freedesktop/DBus
+      interface=org.freedesktop.DBus.Introspectable
+      member=Introspect
+      peer=(label="dbus-system//&unconfined"),
 
   # Allow apps from the same package to signal each other via signals
   signal peer=snap.@{SNAP_INSTANCE_NAME}.*,

@@ -280,13 +280,13 @@ dbus (send)
     path=/org/freedesktop/RealtimeKit1
     interface=org.freedesktop.DBus.Properties
     member=Get
-    peer=(name=org.freedesktop.RealtimeKit1, label=unconfined),
+    peer=(name=org.freedesktop.RealtimeKit1, label="{rtkit-daemon,unconfined}"),
 dbus (send)
     bus=system
     path=/org/freedesktop/RealtimeKit1
     interface=org.freedesktop.RealtimeKit1
     member=MakeThread{HighPriority,Realtime,RealtimeWithPID}
-    peer=(name=org.freedesktop.RealtimeKit1, label=unconfined),
+    peer=(name=org.freedesktop.RealtimeKit1, label="{rtkit-daemon,unconfined}"),
 `
 
 const browserSupportConnectedPlugAppArmorWithSandboxUserNS = `

@@ -153,7 +153,7 @@ func (iface *cupsControlInterface) AppArmorConnectedPlug(spec *apparmor.Specific
 		// cupsd from the OS may be confined or unconfined. Newer
 		// releases may use the 'cupsd' label instead of the old
 		// path-based label.
-		new = "\"{unconfined,/usr/sbin/cupsd,cupsd}\""
+		new = "\"{unconfined,/usr/sbin/cupsd,cupsd,cups-notifier-dbus}\""
 	} else {
 		new = slot.LabelExpression()
 	}

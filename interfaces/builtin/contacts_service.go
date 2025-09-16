@@ -43,75 +43,75 @@ dbus (receive, send)
 	bus=session
 	interface=org.freedesktop.DBus.ObjectManager
 	path=/org/gnome/evolution/dataserver{,/**}
-	peer=(label=unconfined),
+	peer=(label="{evolution-*,unconfined}"),
 
 # Allow access to properties on sources
 dbus (receive, send)
 	bus=session
 	interface=org.freedesktop.DBus.Properties
 	path=/org/gnome/evolution/dataserver/SourceManager{,/**}
-	peer=(label=unconfined),
+	peer=(label="{evolution-source-registry,unconfined}"),
 dbus (receive, send)
 	bus=session
 	interface=org.freedesktop.DBus.Properties
 	path=/org/gnome/evolution/dataserver/AddressBook{,/**}
-	peer=(label=unconfined),
+	peer=(label="{evolution-addressbook-factory,unconfined}"),
 dbus (receive, send)
 	bus=session
 	interface=org.freedesktop.DBus.Properties
 	path=/org/gnome/evolution/dataserver/AddressBookFactory
-	peer=(label=unconfined),
+	peer=(label="{evolution-addressbook-factory,unconfined}"),
 dbus (receive, send)
 	bus=session
 	interface=org.freedesktop.DBus.Properties
 	path=/org/gnome/evolution/dataserver/AddressBookCursor{,/**}
-	peer=(label=unconfined),
+	peer=(label="{evolution-addressbook-factory,unconfined}"),
 dbus (receive, send)
 	bus=session
 	interface=org.freedesktop.DBus.Properties
 	path=/org/gnome/evolution/dataserver/AddressBookView{,/**}
-	peer=(label=unconfined),
+	peer=(label="{evolution-addressbook-factory,unconfined}"),
 dbus (receive, send)
 	bus=session
 	interface=org.freedesktop.DBus.Properties
 	path=/org/gnome/evolution/dataserver/Subprocess{,/**}
-	peer=(label=unconfined),
+	peer=(label="{evolution-addressbook-factory,unconfined}"),
 # Allow access to methods
 dbus (receive, send)
 	bus=session
 	interface=org.gnome.evolution.dataserver.AddressBook
 	path=/org/gnome/evolution/dataserver/{Subprocess,AddressBook}{,/**}
-	peer=(label=unconfined),
+	peer=(label="{evolution-addressbook-factory,unconfined}"),
 dbus (receive, send)
 	bus=session
 	interface=org.gnome.evolution.dataserver.AddressBookFactory
 	path=/org/gnome/evolution/dataserver/AddressBookFactory
-	peer=(label=unconfined),
+	peer=(label="{evolution-addressbook-factory,unconfined}"),
 dbus (receive, send)
 	bus=session
 	interface=org.gnome.evolution.dataserver.AddressBookCursor
 	path=/org/gnome/evolution/dataserver/AddressBookCursor{,/**}
-	peer=(label=unconfined),
+	peer=(label="{evolution-addressbook-factory,unconfined}"),
 dbus (receive, send)
 	bus=session
 	interface=org.gnome.evolution.dataserver.AddressBookView
 	path=/org/gnome/evolution/dataserver/AddressBookView{,/**}
-	peer=(label=unconfined),
+	peer=(label="{evolution-addressbook-factory,unconfined}"),
 dbus (receive, send)
 	bus=session
 	interface=org.gnome.evolution.dataserver.Source
 	path=/org/gnome/evolution/dataserver/SourceManager{,/**}
-	peer=(label=unconfined),
+	peer=(label="{evolution-source-registry,unconfined}"),
 dbus (receive, send)
 	bus=session
 	interface=org.gnome.evolution.dataserver.Source.Removable
 	path=/org/gnome/evolution/dataserver/SourceManager{,/**}
-	peer=(label=unconfined),
+	peer=(label="{evolution-source-registry,unconfined}"),
 dbus (receive, send)
 	bus=session
 	interface=org.gnome.evolution.dataserver.SourceManager
 	path=/org/gnome/evolution/dataserver/SourceManager
-	peer=(label=unconfined),
+	peer=(label="{evolution-source-registry,unconfined}"),
 
 # Allow clients to introspect the service
 dbus (send)
@@ -119,31 +119,31 @@ dbus (send)
 	interface=org.freedesktop.DBus.Introspectable
 	path=/org/gnome/evolution/dataserver/AddressBook{,/**}
 	member=Introspect
-	peer=(label=unconfined),
+	peer=(label="{evolution-addressbook-factory,unconfined}"),
 dbus (send)
 	bus=session
 	interface=org.freedesktop.DBus.Introspectable
 	path=/org/gnome/evolution/dataserver/AddressBookFactory
 	member=Introspect
-	peer=(label=unconfined),
+	peer=(label="{evolution-addressbook-factory,unconfined}"),
 dbus (send)
 	bus=session
 	interface=org.freedesktop.DBus.Introspectable
 	path=/org/gnome/evolution/dataserver/AddressBookCursor{,/**}
 	member=Introspect
-	peer=(label=unconfined),
+	peer=(label="{evolution-addressbook-factory,unconfined}"),
 dbus (send)
 	bus=session
 	interface=org.freedesktop.DBus.Introspectable
 	path=/org/gnome/evolution/dataserver/AddressBookView{,/**}
 	member=Introspect
-	peer=(label=unconfined),
+	peer=(label="{evolution-addressbook-factory,unconfined}"),
 dbus (send)
 	bus=session
 	interface=org.freedesktop.DBus.Introspectable
 	path=/org/gnome/evolution/dataserver/SourceManager{,/**}
 	member=Introspect
-	peer=(label=unconfined),
+	peer=(label="{evolution-source-registry,unconfined}"),
 
 # Allow access to cached avatars
 owner @{HOME}/.cache/evolution/addressbook/[0-9a-f]*/*.jpeg r,

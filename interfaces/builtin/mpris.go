@@ -61,27 +61,28 @@ dbus (send)
     path=/org/freedesktop/DBus
     interface=org.freedesktop.DBus
     member="{Request,Release}Name"
-    peer=(name=org.freedesktop.DBus, label="{plasmashell,unconfined}"),
+    peer=(name=org.freedesktop.DBus, label="{plasmashell,gnome-shell,unconfined}"),
 
 dbus (send)
     bus=system
     path=/org/freedesktop/DBus
     interface=org.freedesktop.DBus
     member="GetConnectionUnix{ProcessID,User}"
-    peer=(name=org.freedesktop.DBus, label="{plasmashell,unconfined}"),
+    peer=(name=org.freedesktop.DBus, label="{plasmashell,gnome-shell,unconfined}"),
 
+# TODO: may need to be without label here, like in in abstractions/bus/org.mpris.MediaPlayer2.Player
 dbus (send)
     bus=session
     path=/org/mpris/MediaPlayer2
     interface=org.freedesktop.DBus.Properties
     member="{GetAll,PropertiesChanged}"
-    peer=(name=org.freedesktop.DBus, label="{plasmashell,unconfined}"),
+    peer=(name=org.freedesktop.DBus, label="{plasmashell,mpris-proxy,gnome-shell,gsd-media-keys,unconfined}"),
 
 dbus (send)
     bus=session
     path=/org/mpris/MediaPlayer2
     interface="org.mpris.MediaPlayer2{,.Player}"
-    peer=(name=org.freedesktop.DBus, label="{plasmashell,unconfined}"),
+    peer=(name=org.freedesktop.DBus,label="{plasmashell,mpris-proxy,gnome-shell,gsd-media-keys,unconfined}"),
 
 # we can always connect to ourselves
 dbus (receive)

@@ -49,24 +49,24 @@ dbus (receive, send)
     bus=system
     path=/org/freedesktop/PolicyKit1/Authority
     interface=org.freedesktop.PolicyKit1.Authority
-    peer=(label=unconfined),
+    peer=(label="{polkitd,unconfined}"),
 dbus (send)
     bus=system
     path=/org/freedesktop/PolicyKit1/Authority
     interface=org.freedesktop.DBus.Properties
-    peer=(label=unconfined),
+    peer=(label="{polkitd,unconfined}"),
 dbus (send)
     bus=system
     path=/org/freedesktop/PolicyKit1/Authority
     interface=org.freedesktop.DBus.Introspectable
     member=Introspect
-    peer=(label=unconfined),
+    peer=(label="{polkitd,unconfined}"),
 
 # Allow polkitd to communicate with the agent
 dbus (receive)
     bus=system
     interface=org.freedesktop.PolicyKit1.AuthenticationAgent
-    peer=(label=unconfined),
+    peer=(label="{polkitd,unconfined}"),
 
 # Allow communication with accounts-daemon. This is used by
 # gnome-shell's agent implementation to display user information in
@@ -76,21 +76,21 @@ dbus (send)
     path=/org/freedesktop/Accounts
     interface=org.freedesktop.DBus.Introspectable
     member=Introspect
-    peer=(label=unconfined),
+    peer=(label="{accounts-daemon,unconfined}"),
 
 dbus (receive, send)
     bus=system
     path=/org/freedesktop/Accounts
     interface=org.freedesktop.Accounts
     member=FindUserByName
-    peer=(label=unconfined),
+    peer=(label="{accounts-daemon,unconfined}"),
 
 dbus (receive, send)
     bus=system
     path=/org/freedesktop/Accounts/User[0-9]*
     interface=org.freedesktop.DBus.Properties
     member={Get,GetAll,PropertiesChanged}
-    peer=(label=unconfined),
+    peer=(label="{accounts-daemon,unconfined}"),
 
 # Allow agent to execute the setuid polkit-agent-helper-1 in a subprofile
 /usr/lib{exec,/polkit-1}/polkit-agent-helper-1 Cxr -> polkit_agent_helper,
@@ -119,13 +119,13 @@ profile polkit_agent_helper (attach_disconnected,mediate_deleted) {
       bus=system
       path=/org/freedesktop/PolicyKit1/Authority
       interface=org.freedesktop.DBus.Properties
-      peer=(label=unconfined),
+      peer=(label="{polkitd,unconfined}"),
   dbus (send)
       bus=system
       path=/org/freedesktop/PolicyKit1/Authority
       interface=org.freedesktop.PolicyKit1.Authority
       member=AuthenticationAgentResponse2
-      peer=(label=unconfined),
+      peer=(label="{polkitd,unconfined}"),
 }
 `
 

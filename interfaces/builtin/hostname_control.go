@@ -64,7 +64,7 @@ dbus (receive)
     path=/org/freedesktop/hostname1
     interface=org.freedesktop.DBus.Properties
     member=PropertiesChanged
-    peer=(label=unconfined),
+    peer=(label="{systemd-hostnamed,unconfined}"),
 dbus(receive, send)
     bus=system
     path=/org/freedesktop/hostname1

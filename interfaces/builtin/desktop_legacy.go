@@ -48,7 +48,7 @@ dbus (send)
     path=/org/a11y/bus
     interface=org.a11y.Bus
     member=GetAddress
-    peer=(label=unconfined),
+    peer=(label="{dbus-accessibility,unconfined}"),
 
 #include <abstractions/dbus-accessibility-strict>
 
@@ -62,7 +62,7 @@ owner /{,var/}run/user/[0-9]*/speech-dispatcher/speechd.sock rw,
 # Allow the accessibility services in the user session to send us any events
 dbus (receive)
     bus=accessibility
-    peer=(label=unconfined),
+    peer=(label="{at-spi2-registryd,unconfined}"),
 
 # Allow querying for capabilities and registering
 dbus (send)
@@ -70,25 +70,25 @@ dbus (send)
     path="/org/a11y/atspi/accessible/root"
     interface="org.a11y.atspi.Socket"
     member="Embed"
-    peer=(name=org.a11y.atspi.Registry, label=unconfined),
+    peer=(name=org.a11y.atspi.Registry, label="{at-spi2-registryd,unconfined}"),
 dbus (send)
     bus=accessibility
     path="/org/a11y/atspi/registry"
     interface="org.a11y.atspi.Registry"
     member="GetRegisteredEvents"
-    peer=(name=org.a11y.atspi.Registry, label=unconfined),
+    peer=(name=org.a11y.atspi.Registry, label="{at-spi2-registryd,unconfined}"),
 dbus (send)
     bus=accessibility
     path="/org/a11y/atspi/registry/deviceeventcontroller"
     interface="org.a11y.atspi.DeviceEventController"
     member="Get{DeviceEvent,Keystroke}Listeners"
-    peer=(name=org.a11y.atspi.Registry, label=unconfined),
+    peer=(name=org.a11y.atspi.Registry, label="{at-spi2-registryd,unconfined}"),
 dbus (send)
     bus=accessibility
     path="/org/a11y/atspi/registry/deviceeventcontroller"
     interface="org.a11y.atspi.DeviceEventController"
     member="NotifyListenersSync"
-    peer=(name=org.a11y.atspi.Registry, label=unconfined),
+    peer=(name=org.a11y.atspi.Registry, label="{at-spi2-registryd,unconfined}"),
 
 # org.a11y.atspi is not designed for application isolation and these rules
 # can be used to send change events for other processes.
@@ -97,32 +97,32 @@ dbus (send)
     path="/org/a11y/atspi/accessible/root"
     interface="org.a11y.atspi.Event.Object"
     member="ChildrenChanged"
-    peer=(name=org.freedesktop.DBus, label=unconfined),
+    peer=(name=org.freedesktop.DBus, label="{at-spi2-registryd,unconfined}"),
 dbus (send)
     bus=accessibility
     path="/org/a11y/atspi/accessible/root"
     interface="org.a11y.atspi.Accessible"
     member="Get*"
-    peer=(label=unconfined),
+    peer=(label="{at-spi2-registryd,unconfined}"),
 dbus (send)
     bus=accessibility
     path="/org/a11y/atspi/accessible/[0-9]*"
     interface="org.a11y.atspi.Event.Object"
     member="{ChildrenChanged,PropertyChange,StateChanged,TextCaretMoved}"
-    peer=(name=org.freedesktop.DBus, label=unconfined),
+    peer=(name=org.freedesktop.DBus, label="{at-spi2-registryd,unconfined}"),
 dbus (send)
     bus=accessibility
     path="/org/a11y/atspi/accessible/[0-9]*"
     interface="org.freedesktop.DBus.Properties"
     member="Get{,All}"
-    peer=(label=unconfined),
+    peer=(label="{at-spi2-registryd,unconfined}"),
 
 dbus (send)
     bus=accessibility
     path="/org/a11y/atspi/cache"
     interface="org.a11y.atspi.Cache"
     member="{Add,Remove}Accessible"
-    peer=(name=org.freedesktop.DBus, label=unconfined),
+    peer=(name=org.freedesktop.DBus, label="{at-spi2-registryd,unconfined}"),
 
 
 # ibus
@@ -247,12 +247,14 @@ dbus (send)
     bus=session
     path=/org/gtk/vfs/mounttracker
     interface=org.gtk.vfs.MountTracker
-    member=ListMountableInfo,
+    member=ListMountableInfo
+    peer=(label=gvfsd),
 dbus (send)
     bus=session
     path=/org/gtk/vfs/mounttracker
     interface=org.gtk.vfs.MountTracker
-    member=LookupMount,
+    member=LookupMount
+    peer=(label=gvfsd),
 
 # Snaps are unable to use the data in mimeinfo.cache (since they can't execute
 # the returned desktop file themselves). unity messaging menu doesn't require
@@ -279,35 +281,35 @@ dbus (send)
     path=/{MenuBar{,/[0-9A-F]*},com/canonical/{menu/[0-9A-F]*,dbusmenu}}
     interface=com.canonical.dbusmenu
     member="{LayoutUpdated,ItemsPropertiesUpdated}"
-    peer=(label="{plasmashell,unconfined}"),
+    peer=(label="{plasmashell,gnome-shell,unconfined}"),
 
 dbus (receive)
     bus=session
     path=/{MenuBar{,/[0-9A-F]*},com/canonical/{menu/[0-9A-F]*,dbusmenu}}
     interface="{com.canonical.dbusmenu,org.freedesktop.DBus.Properties}"
     member=Get*
-    peer=(label="{plasmashell,unconfined}"),
+    peer=(label="{plasmashell,gnome-shell,unconfined}"),
 
 dbus (receive)
     bus=session
     path=/{MenuBar{,/[0-9A-F]*},com/canonical/{menu/[0-9A-F]*,dbusmenu}}
     interface=com.canonical.dbusmenu
     member="{AboutTo*,Event*}"
-    peer=(label="{plasmashell,unconfined}"),
+    peer=(label="{plasmashell,gnome-shell,unconfined}"),
 
 dbus (receive)
     bus=session
     path=/{MenuBar{,/[0-9A-F]*},com/canonical/{menu/[0-9A-F]*,dbusmenu}}
     interface=org.freedesktop.DBus.Introspectable
     member=Introspect
-    peer=(label="{plasmashell,unconfined}"),
+    peer=(label="{plasmashell,gnome-shell,unconfined}"),
 
 dbus (receive)
     bus=session
     path=/com/canonical/dbusmenu
     interface=org.freedesktop.DBus.Properties
     member=Get*
-    peer=(label="{plasmashell,unconfined}"),
+    peer=(label="{plasmashell,gnome-shell,unconfined}"),
 
 # app-indicators
 dbus (send)
@@ -322,7 +324,13 @@ dbus (send)
     path=/org/freedesktop/DBus
     interface=org.freedesktop.DBus
     member="{GetConnectionUnixProcessID,RequestName,ReleaseName}"
-    peer=(name=org.freedesktop.DBus, label=unconfined),
+    peer=(name=org.freedesktop.DBus, label="{dbus-session,unconfined}"),
+dbus send
+    bus=session
+    path=/org/freedesktop/DBus
+    interface=org.freedesktop.DBus
+    member={GetConnectionUnixProcessID,RequestName,ReleaseName}
+    peer=(name=org.freedesktop.DBus, label="dbus-session//&unconfined"),
 
 dbus (bind)
     bus=session
@@ -333,42 +341,42 @@ dbus (send)
     path=/StatusNotifierWatcher
     interface=org.freedesktop.DBus.Properties
     member=Get
-    peer=(name=org.kde.StatusNotifierWatcher, label=unconfined),
+    peer=(name=org.kde.StatusNotifierWatcher, label="{plasmashell,gnome-shell,unconfined}"),
 
 dbus (send)
     bus=session
     path=/{StatusNotifierWatcher,org/ayatana/NotificationItem/*}
     interface=org.kde.StatusNotifierWatcher
     member=RegisterStatusNotifierItem
-    peer=(label="{plasmashell,unconfined}"),
+    peer=(label="{plasmashell,gnome-shell,unconfined}"),
 
 dbus (send)
     bus=session
     path=/{StatusNotifierItem,org/ayatana/NotificationItem/*}
     interface=org.kde.StatusNotifierItem
     member="New{AttentionIcon,Icon,IconThemePath,OverlayIcon,Status,Title,ToolTip}"
-    peer=(name=org.freedesktop.DBus, label="{plasmashell,unconfined}"),
+    peer=(name=org.freedesktop.DBus, label="{plasmashell,gnome-shell,unconfined}"),
 
 dbus (receive)
     bus=session
     path=/{StatusNotifierItem,org/ayatana/NotificationItem/*}
     interface=org.kde.StatusNotifierItem
     member={Activate,ContextMenu,Scroll,SecondaryActivate,ProvideXdgActivationToken,XAyatanaSecondaryActivate}
-    peer=(label="{plasmashell,unconfined}"),
+    peer=(label="{plasmashell,gnome-shell,unconfined}"),
 
 dbus (send)
     bus=session
     path=/{StatusNotifierItem/menu,org/ayatana/NotificationItem/*/Menu}
     interface=com.canonical.dbusmenu
     member="{LayoutUpdated,ItemsPropertiesUpdated}"
-    peer=(name=org.freedesktop.DBus, label="{plasmashell,unconfined}"),
+    peer=(name=org.freedesktop.DBus, label="{plasmashell,gnome-shell,unconfined}"),
 
 dbus (receive)
     bus=session
     path=/{StatusNotifierItem,StatusNotifierItem/menu,org/ayatana/NotificationItem/**}
     interface={org.freedesktop.DBus.Properties,com.canonical.dbusmenu}
     member={Get*,AboutTo*,Event*}
-    peer=(label="{plasmashell,unconfined}"),
+    peer=(label="{plasmashell,gnome-shell,unconfined}"),
 
 # notifications
 dbus (send)
@@ -376,14 +384,14 @@ dbus (send)
     path=/org/freedesktop/Notifications
     interface=org.freedesktop.Notifications
     member="{GetCapabilities,GetServerInformation,Notify,CloseNotification}"
-    peer=(label=unconfined),
+    peer=(label="{plasmashell,gjs,unconfined}"),
 
 dbus (receive)
     bus=session
     path=/org/freedesktop/Notifications
     interface=org.freedesktop.Notifications
     member={ActionInvoked,NotificationClosed,NotificationReplied}
-    peer=(label=unconfined),
+    peer=(label="{plasmashell,gjs,unconfined}"),
 
 # KDE Plasma's Inhibited property indicating "do not disturb" mode
 # https://invent.kde.org/plasma/plasma-workspace/-/blob/master/libnotificationmanager/dbus/org.freedesktop.Notifications.xml#L42
@@ -392,21 +400,21 @@ dbus (send)
     path=/org/freedesktop/Notifications
     interface=org.freedesktop.DBus.Properties
     member="Get{,All}"
-    peer=(label=unconfined),
+    peer=(label="{plasmashell,gjs,unconfined}"),
 
 dbus (receive)
     bus=session
     path=/org/freedesktop/Notifications
     interface=org.freedesktop.DBus.Properties
     member=PropertiesChanged
-    peer=(label=unconfined),
+    peer=(label="{plasmashell,gjs,unconfined}"),
 
 dbus (send)
     bus=session
     path=/org/ayatana/NotificationItem/*
     interface=org.kde.StatusNotifierItem
     member=XAyatanaNew*
-    peer=(name=org.freedesktop.DBus, label="{plasmashell,unconfined}"),
+    peer=(name=org.freedesktop.DBus, label="{plasmashell,gjs,unconfined}"),
 `
 
 const desktopLegacyConnectedPlugSecComp = `

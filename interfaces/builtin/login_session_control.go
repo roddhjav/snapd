@@ -39,26 +39,26 @@ dbus (send,receive)
     path=/org/freedesktop/login1/{seat,session}/**
     interface=org.freedesktop.DBus.Properties
     member={GetAll,PropertiesChanged,Get}
-    peer=(label=unconfined),
+    peer=(label="{systemd-logind,unconfined}"),
 
 dbus (send,receive)
     bus=system
     path=/org/freedesktop/login1/seat/**
     interface=org.freedesktop.login1.Seat
-    peer=(label=unconfined),
+    peer=(label="{systemd-logind,unconfined}"),
 
 dbus (send,receive)
     bus=system
     path=/org/freedesktop/login1/session/**
     interface=org.freedesktop.login1.Session
-    peer=(label=unconfined),
+    peer=(label="{systemd-logind,unconfined}"),
 
 dbus (send,receive)
     bus=system
     path=/org/freedesktop/login1
     interface=org.freedesktop.login1.Manager
     member={ActivateSession,GetSession,GetSeat,KillSession,ListSessions,LockSession,TerminateSession,UnlockSession}
-    peer=(label=unconfined),
+    peer=(label="{systemd-logind,unconfined}"),
 `
 
 func init() {

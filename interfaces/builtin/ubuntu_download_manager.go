@@ -133,21 +133,21 @@ dbus (send)
     path=/org/freedesktop/DBus
     interface=org.freedesktop.DBus
     member="GetConnectionUnix{ProcessID,User}"
-    peer=(name=org.freedesktop.DBus, label=unconfined),
+    peer=(name=org.freedesktop.DBus, label="{dbus-session,unconfined}"),
 
 dbus (send)
     bus=session
     path=/org/freedesktop/DBus
     interface=org.freedesktop.DBus
     member="{RequestName,ReleaseName}"
-    peer=(name=org.freedesktop.DBus, label=unconfined),
+    peer=(name=org.freedesktop.DBus, label="{dbus-session,unconfined}"),
 
 dbus (send)
     bus=session
     path=/
     interface=org.freedesktop.DBus
     member="GetConnectionAppArmorSecurityContext"
-    peer=(name=org.freedesktop.DBus, label=unconfined),
+    peer=(name=org.freedesktop.DBus, label="{dbus-session,unconfined}"),
 `
 
 const downloadConnectedSlotAppArmor = `

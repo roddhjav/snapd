@@ -39,21 +39,21 @@ dbus (receive, send)
     bus=session
     interface=org.freedesktop.DBus.ObjectManager
     path=/org/gnome/OnlineAccounts
-    peer=(label=unconfined),
+    peer=(label="{goa-daemon,unconfined}"),
 
 # Allow getting/setting properties on accounts
 dbus (receive, send)
     bus=session
     interface=org.freedesktop.DBus.Properties
     path=/org/gnome/OnlineAccounts{,/**}
-    peer=(label=unconfined),
+    peer=(label="{goa-daemon,unconfined}"),
 
 # Allow use of all OnlineAccounts methods
 dbus (receive, send)
     bus=session
     interface=org.gnome.OnlineAccounts.*
     path=/org/gnome/OnlineAccounts{,/**}
-    peer=(label=unconfined),
+    peer=(label="{goa-daemon,unconfined}"),
 
 # Allow clients to introspect the service
 # do not use peer=(label=unconfined) here since this is DBus activated

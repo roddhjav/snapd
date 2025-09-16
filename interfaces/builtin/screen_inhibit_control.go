@@ -188,7 +188,9 @@ func (iface *screenInhibitControlInterface) AppArmorConnectedPlug(spec *apparmor
 	if implicitSystemConnectedSlot(slot) {
 		// we are running on a system that has the screen-inhibit-control slot
 		// provided by the OS snap and so will run unconfined
-		new = "unconfined"
+		// FIXME: Multiple interfaces provided by multiples programs are thus
+		// confined by various profiles. We need to put all those profiles here.
+		new = `"{gsd-screensaver-proxy,gjs,ksmserver,kwin_wayland,gnome-session-binary,gnome-session-service,unconfined}"`
 	} else {
 		new = slot.LabelExpression()
 	}

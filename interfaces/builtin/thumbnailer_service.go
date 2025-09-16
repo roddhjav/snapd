@@ -55,7 +55,7 @@ dbus (send)
     path=/org/freedesktop/DBus
     interface=org.freedesktop.DBus
     member={RequestName,ReleaseName,GetConnectionCredentials}
-    peer=(name=org.freedesktop.DBus, label=unconfined),
+    peer=(name=org.freedesktop.DBus, label="{dbus-session,unconfined}"),
 
 dbus (bind)
     bus=session

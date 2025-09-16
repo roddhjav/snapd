@@ -80,7 +80,7 @@ dbus (send)
      path=/org/freedesktop/DBus
      interface=org.freedesktop.DBus
      member=GetId
-     peer=(name=org.freedesktop.DBus, label=unconfined),
+     peer=(name=org.freedesktop.DBus, label="{dbus-session,unconfined}"),
 
 #include <abstractions/fonts>
 owner @{HOME}/.local/share/fonts/{,**} r,
@@ -99,23 +99,25 @@ owner /run/user/[0-9]*/doc/{,*/} r,
 /run/user/[0-9]*/doc/*/** rw,
 
 # Allow access to xdg-desktop-portal and xdg-document-portal
+unix type=stream peer=(label=xdg-desktop-portal),
+
 dbus (receive, send)
     bus=session
     interface=org.freedesktop.portal.*
     path=/org/freedesktop/portal/{desktop,documents}{,/**}
-    peer=(label=unconfined),
+    peer=(label="{xdg-desktop-portal,xdg-document-portal,unconfined}"),
 
 dbus (receive, send)
     bus=session
     interface=org.freedesktop.DBus.Properties
     path=/org/freedesktop/portal/{desktop,documents}{,/**}
-    peer=(label=unconfined),
+    peer=(label="{xdg-desktop-portal,xdg-document-portal,unconfined}"),
 
 dbus (receive, send)
     bus=session
     interface=org.freedesktop.DBus.Introspectable
     path=/org/freedesktop/portal/{desktop,documents}{,/**}
-    peer=(label=unconfined),
+    peer=(label="{xdg-desktop-portal,xdg-document-portal,unconfined}"),
 
 # The portals service is normally running and newer versions of
 # xdg-desktop-portal include AssumedAppArmor=unconfined. Since older
@@ -125,6 +127,11 @@ dbus (receive, send)
 dbus (send)
     bus=session
     interface=org.freedesktop.portal.*
+    path=/org/freedesktop/portal/desktop{,/**}
+    peer=(name=org.freedesktop.portal.Desktop),
+dbus (send)
+    bus=session
+    interface=org.freedesktop.host.portal.Registry
     path=/org/freedesktop/portal/desktop{,/**}
     peer=(name=org.freedesktop.portal.Desktop),
 dbus (send)
@@ -144,11 +151,12 @@ dbus (send)
     peer=(name=org.freedesktop.portal.Documents),
 
 # Allow to get the current idle time only from Mutter
+# FIXME: test only, do not merge
 dbus (send)
     bus=session
     path="/org/gnome/Mutter/IdleMonitor/Core"
     interface="org.gnome.Mutter.IdleMonitor"
-    member="GetIdletime"
+    member="{GetIdletime,AddIdleWatch}"
     peer=(label=###SLOT_SECURITY_TAGS###),
 
 # Allow for color managed applications to communicate with colord
@@ -157,19 +165,19 @@ dbus (receive, send)
   interface=org.freedesktop.ColorManager
   path=/org/freedesktop/ColorManager
   member=FindDeviceByProperty
-  peer=(label=unconfined),
+  peer=(label="{colord,unconfined}"),
 dbus (send)
   bus=system
   interface=org.freedesktop.DBus.Properties
   path=/org/freedesktop/ColorManager
   member="Get{,All}"
-  peer=(label=unconfined),
+  peer=(label="{colord,unconfined}"),
 dbus (send)
   bus=system
   interface=org.freedesktop.DBus.Properties
   path="/org/freedesktop/ColorManager/{devices,profiles}/*"
   member="Get{,All}"
-  peer=(label=unconfined),
+  peer=(label="{colord,unconfined}"),
 
 # Allow access to the ICC profiles in the home directory to
 # be referred to from colord
@@ -270,8 +278,7 @@ owner @{HOME}/.config/user-dirs.* r,
 dbus (send)
      bus=session
      interface=org.gtk.Actions
-     member=Changed
-     peer=(label=unconfined),
+     member=Changed,
 
 # notifications
 dbus (send)
@@ -279,14 +286,14 @@ dbus (send)
     path=/org/freedesktop/Notifications
     interface=org.freedesktop.Notifications
     member="{GetCapabilities,GetServerInformation,Notify,CloseNotification}"
-    peer=(label="{plasmashell,unconfined}"),
+    peer=(label="{plasmashell,gjs,unconfined}"),
 
 dbus (receive)
     bus=session
     path=/org/freedesktop/Notifications
     interface=org.freedesktop.Notifications
     member={ActionInvoked,NotificationClosed,NotificationReplied}
-    peer=(label="{plasmashell,unconfined}"),
+    peer=(label="{plasmashell,gjs,unconfined}"),
 
 # KDE Plasma's Inhibited property indicating "do not disturb" mode
 # https://invent.kde.org/plasma/plasma-workspace/-/blob/master/libnotificationmanager/dbus/org.freedesktop.Notifications.xml#L42
@@ -295,14 +302,14 @@ dbus (send)
     path=/org/freedesktop/Notifications
     interface=org.freedesktop.DBus.Properties
     member="Get{,All}"
-    peer=(label="{plasmashell,unconfined}"),
+    peer=(label="{plasmashell,gjs,unconfined}"),
 
 dbus (receive)
     bus=session
     path=/org/freedesktop/Notifications
     interface=org.freedesktop.DBus.Properties
     member=PropertiesChanged
-    peer=(label="{plasmashell,unconfined}"),
+    peer=(label="{plasmashell,gjs,unconfined}"),
 
 # DesktopAppInfo Launched
 dbus (send)
@@ -319,13 +326,13 @@ dbus (receive, send)
   bus=session
   interface=org.gnome.SettingsDaemon.MediaKeys
   path=/org/gnome/SettingsDaemon/MediaKeys
-  peer=(label=unconfined),
+  peer=(label="{gsd-media-keys,unconfined}"),
 dbus (send)
   bus=session
   interface=org.freedesktop.DBus.Properties
   path=/org/gnome/SettingsDaemon/MediaKeys
   member="Get{,All}"
-  peer=(label=unconfined),
+  peer=(label="{gsd-media-keys,unconfined}"),
 
 # Allow accessing the GNOME crypto services prompt APIs as used by
 # applications using libgcr (such as pinentry-gnome3) for secure pin
@@ -337,7 +344,7 @@ dbus (send)
     path=/org/gnome/keyring/Prompter
     interface=org.gnome.keyring.internal.Prompter
     member="{BeginPrompting,PerformPrompt,StopPrompting}"
-    peer=(label=unconfined),
+    peer=(label="{pinentry-*,unconfined}"),
 
 # While the DBus path is not snap-specific, by the time an application
 # registers the prompt path via DBus, Gcr will check that it isn't
@@ -348,7 +355,10 @@ dbus (receive)
     path=/org/gnome/keyring/Prompt/p[0-9]*
     interface=org.gnome.keyring.internal.Prompter.Callback
     member="{PromptReady,PromptDone}"
-    peer=(label=unconfined),
+    peer=(label="{pinentry-*,unconfined}"),
+
+# Allow access to  gnome-keyring-daemon for secret storage and
+unix type=stream peer=(label=gnome-keyring-daemon),
 
 # Allow use of snapd's internal 'xdg-open'
 /usr/bin/xdg-open ixr,
@@ -369,7 +379,7 @@ dbus (send)
     path=/
     interface=com.canonical.SafeLauncher
     member=OpenURL
-    peer=(label=unconfined),
+    peer=(label="{snap,unconfined}"),
 # ... and this allows access to the new xdg-open service which
 # is now part of snapd itself.
 dbus (send)
@@ -377,7 +387,7 @@ dbus (send)
     path=/io/snapcraft/Launcher
     interface=io.snapcraft.Launcher
     member={OpenURL,OpenFile}
-    peer=(label=unconfined),
+    peer=(label="{snap,unconfined}"),
 
 # Allow checking status, activating and locking the screensaver
 # gnome/kde/freedesktop.org
@@ -386,21 +396,20 @@ dbus (send)
     path="/{,org/freedesktop/,org/gnome/}ScreenSaver"
     interface="org.{freedesktop,gnome}.ScreenSaver"
     member="{GetActive,GetActiveTime,Lock,SetActive}"
-    peer=(label=unconfined),
+    peer=(label="{gjs,unconfined}"),
 
 dbus (receive)
     bus=session
     path="/{,org/freedesktop/,org/gnome/}ScreenSaver"
     interface="org.{freedesktop,gnome}.ScreenSaver"
     member=ActiveChanged
-    peer=(label=unconfined),
+    peer=(label="{gjs,unconfined}"),
 
-# Allow unconfined to introspect us
+# Allow confined and unconfined to introspect us
 dbus (receive)
     bus=session
     interface=org.freedesktop.DBus.Introspectable
-    member=Introspect
-    peer=(label=unconfined),
+    member=Introspect,
 
 # Allow use of snapd's internal 'xdg-settings'
 /usr/bin/xdg-settings ixr,
@@ -409,7 +418,7 @@ dbus (send)
     path=/io/snapcraft/Settings
     interface=io.snapcraft.Settings
     member={Check,CheckSub,Get,GetSub,Set,SetSub}
-    peer=(label=unconfined),
+    peer=(label="{snap,unconfined}"),
 
 # These accesses are noisy and applications can't do anything with the found
 # icon files, so explicitly deny to silence the denials
@@ -433,7 +442,13 @@ dbus (send, receive)
       bus=session
       path=/org/freedesktop/IBus/InputContext_[0-9]*
       interface=org.freedesktop.IBus.InputContext
-      peer=(label=unconfined),
+      peer=(label="{ibus-portal,unconfined}"),
+
+dbus (send)
+      bus=session
+      path=/org/freedesktop/IBus/InputContext_[0-9]*
+      interface=org.freedesktop.DBus.Properties
+      peer=(name=org.freedesktop.portal.IBus, label="{ibus-portal,unconfined}"),
 
 # Allow access to the Fcitx portal, supported by fcitx/fcitx5
 dbus (send)
@@ -519,14 +534,14 @@ dbus (receive)
     path=/org/freedesktop/Notifications
     interface=org.freedesktop.Notifications
     member="{GetCapabilities,GetServerInformation,Notify,CloseNotification}"
-    peer=(label=unconfined),
+    peer=(label="{plasmashell,gjs,unconfined}"),
 
 dbus (send)
     bus=session
     path=/org/freedesktop/Notifications
     interface=org.freedesktop.Notifications
     member={ActionInvoked,NotificationClosed,NotificationReplied}
-    peer=(label=unconfined),
+    peer=(label="{plasmashell,gjs,unconfined}"),
 
 # Able to provide GTK notifications
 dbus (receive)
@@ -534,7 +549,7 @@ dbus (receive)
     path=/org/gtk/Notifications
     interface=org.gtk.Notifications
     member="{AddNotification,RemoveNotification}"
-    peer=(label=unconfined),
+    peer=(label="{plasmashell,gjs,unconfined}"),
 
 # Allow registering session with GDM, necessary for screen locking
 dbus (send)
@@ -542,13 +557,13 @@ dbus (send)
     path=/org/gnome/DisplayManager/Manager
     interface=org.gnome.DisplayManager.Manager
     member={RegisterSession,OpenReauthenticationChannel}
-    peer=(label=unconfined),
+    peer=(label="{gdm,unconfined}"),
 dbus (send)
     bus=system
     path=/org/gnome/DisplayManager/Manager
     interface=org.freedesktop.DBus.Properties
     member="Get{,All}"
-    peer=(label=unconfined),
+    peer=(label="{gdm,unconfined}"),
 
 # Allow access to GDM's private reauthentication channel socket
 /run/gdm3/dbus/dbus-* rw,
@@ -574,13 +589,13 @@ dbus (send, receive)
     bus=system
     path=/org/freedesktop/ColorManager{,/**}
     interface=org.freedesktop.ColorManager*
-    peer=(label=unconfined),
+    peer=(label="{colord,unconfined}"),
 dbus (send, receive)
     bus=system
     path=/org/freedesktop/ColorManager{,/**}
     interface=org.freedesktop.DBus.Properties
     member={Get,GetAll,PropertiesChanged}
-    peer=(label=unconfined),
+    peer=(label="{colord,unconfined}"),
 
 # Allow unconfined xdg-desktop-portal to communicate with impl
 # services provided by the snap.
@@ -588,29 +603,29 @@ dbus (receive, send)
     bus=session
     path=/org/freedesktop/portal/desktop{,/**}
     interface=org.freedesktop.impl.portal.*
-    peer=(label=unconfined),
+    peer=(label="{xdg-desktop-portal,unconfined}"),
 dbus (receive, send)
     bus=session
     path=/org/freedesktop/portal/desktop{,/**}
     interface=org.freedesktop.DBus.Properties
-    peer=(label=unconfined),
+    peer=(label="{xdg-desktop-portal,unconfined}"),
 
 # Allow access to the regular xdg-desktop-portal and xdg-document-portal APIs
 dbus (receive, send)
     bus=session
     interface=org.freedesktop.portal.*
     path=/org/freedesktop/portal/{desktop,documents}{,/**}
-    peer=(label=unconfined),
+    peer=(label="{xdg-desktop-portal,xdg-documents-portal,unconfined}"),
 dbus (receive, send)
     bus=session
     interface=org.freedesktop.DBus.Properties
     path=/org/freedesktop/portal/{desktop,documents}{,/**}
-    peer=(label=unconfined),
+    peer=(label="{xdg-desktop-portal,xdg-documents-portal,unconfined}"),
 dbus (receive, send)
     bus=session
     interface=org.freedesktop.DBus.Introspectable
     path=/org/freedesktop/portal/{desktop,documents}{,/**}
-    peer=(label=unconfined),
+    peer=(label="{xdg-desktop-portal,xdg-documents-portal,unconfined}"),
 
 # Allow access to various paths gnome-session and gnome-shell need.
 /etc/fonts{,/**} r,
@@ -634,39 +649,39 @@ dbus (receive, send)
     path=/KSplash
     interface=org.kde.KSplash
     member=setStage
-    peer=(label=unconfined),
+    peer=(label="{ksplashqml,unconfined}"),
 dbus (receive, send)
     bus=session
     path=/KSplash
     interface=org.freedesktop.DBus.Introspectable
     member=Introspect
-    peer=(label=unconfined),
+    peer=(label="{ksplashqml,unconfined}"),
 
 dbus (receive, send)
     bus=session
     path=/KSMServer
     interface=org.kde.KSMServerInterface
     member=restoreSession
-    peer=(label=unconfined),
+    peer=(label="{ksmserver,unconfined}"),
 dbus (receive, send)
     bus=session
     path=/KSMServer
     interface=org.freedesktop.DBus.Introspectable
     member=Introspect
-    peer=(label=unconfined),
+    peer=(label="{ksmserver,unconfined}"),
 
 dbus (receive, send)
     bus=session
     path=/kcminit
     interface=org.kde.KCMInit
     member=runPhase1
-    peer=(label=unconfined),
+    peer=(label="{kcminit,unconfined}"),
 dbus (receive, send)
     bus=session
     path=/kcminit
     interface=org.freedesktop.DBus.Introspectable
     member=Introspect
-    peer=(label=unconfined),
+    peer=(label="{kcminit,unconfined}"),
 `
 
 type desktopInterface struct {
@@ -709,7 +724,7 @@ func (iface *desktopInterface) AppArmorConnectedPlug(spec *apparmor.Specificatio
 	if implicitSystemConnectedSlot(slot) {
 		// we are running on a system that has the desktop slot
 		// provided by the OS snap and so will run unconfined
-		new = "unconfined"
+		new = `"{plasmashell,gnome-shell,unconfined}"`
 	} else {
 		new = slot.LabelExpression()
 	}

@@ -46,30 +46,30 @@ dbus (receive, send)
         bus=system
         path=/org/freedesktop/PackageKit
         interface=org.freedesktop.PackageKit
-        peer=(label=unconfined),
+        peer=(label="{packagekitd,unconfined}"),
 dbus (receive, send)
         bus=system
         path=/org/freedesktop/PackageKit
         interface=org.freedesktop.PackageKit.Offline
-        peer=(label=unconfined),
+        peer=(label="{packagekitd,unconfined}"),
 dbus (send)
         bus=system
         path=/org/freedesktop/PackageKit
         interface=org.freedesktop.DBus.Properties
         member=Get{,All}
-        peer=(label=unconfined),
+        peer=(label="{packagekitd,unconfined}"),
 dbus (receive)
         bus=system
         path=/org/freedesktop/PackageKit
         interface=org.freedesktop.DBus.Properties
         member=PropertiesChanged
-        peer=(label=unconfined),
+        peer=(label="{packagekitd,unconfined}"),
 dbus (send)
 	bus=system
 	path=/org/freedesktop/PackageKit
 	interface=org.freedesktop.DBus.Introspectable
 	member=Introspect
-	peer=(label=unconfined),
+        peer=(label="{packagekitd,unconfined}"),
 
 # Allow communication with PackageKit transactions.  Transactions are
 # exported with random object paths that currently take the form
@@ -79,25 +79,25 @@ dbus (receive, send)
         bus=system
         path=/[0-9]*_[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]
         interface=org.freedesktop.PackageKit.Transaction
-        peer=(label=unconfined),
+        peer=(label="{packagekitd,unconfined}"),
 dbus (send)
         bus=system
         path=/[0-9]*_[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]
         interface=org.freedesktop.DBus.Properties
         member=Get{,All}
-        peer=(label=unconfined),
+        peer=(label="{packagekitd,unconfined}"),
 dbus (receive)
         bus=system
         path=/[0-9]*_[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]
         interface=org.freedesktop.DBus.Properties
         member=PropertiesChanged
-        peer=(label=unconfined),
+        peer=(label="{packagekitd,unconfined}"),
 dbus (send)
 	bus=system
         path=/[0-9]*_[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]
 	interface=org.freedesktop.DBus.Introspectable
 	member=Introspect
-	peer=(label=unconfined),
+        peer=(label="{packagekitd,unconfined}"),
 `
 
 func init() {

@@ -68,24 +68,24 @@ dbus (send)
     path="/org/freedesktop/PolicyKit1/Authority"
     interface="org.freedesktop.PolicyKit1.Authority"
     member="{,Cancel}CheckAuthorization"
-    peer=(label=unconfined),
+    peer=(label="{polkitd,unconfined}"),
 dbus (send)
     bus=system
     path="/org/freedesktop/PolicyKit1/Authority"
     interface="org.freedesktop.PolicyKit1.Authority"
     member="RegisterAuthenticationAgentWithOptions"
-    peer=(label=unconfined),
+    peer=(label="{polkitd,unconfined}"),
 dbus (send)
     bus=system
     path="/org/freedesktop/PolicyKit1/Authority"
     interface="org.freedesktop.DBus.Properties"
-    peer=(label=unconfined),
+    peer=(label="{polkitd,unconfined}"),
 dbus (send)
     bus=system
     path="/org/freedesktop/PolicyKit1/Authority"
     interface="org.freedesktop.DBus.Introspectable"
     member="Introspect"
-    peer=(label=unconfined),
+    peer=(label="{polkitd,unconfined}"),
 `
 
 type polkitInterface struct {

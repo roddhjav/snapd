@@ -59,13 +59,13 @@ dbus (send)
     path=/org/freedesktop/UPower/KbdBacklight
     interface=org.freedesktop.DBus.Introspectable
     member=Introspect
-    peer=(label=unconfined),
+    peer=(label="{upowerd,unconfined}"),
 dbus (send)
     bus=system
     path=/org/freedesktop/UPower/KbdBacklight
     interface=org.freedesktop.UPower.KbdBacklight
     member={GetBrightness,GetMaxBrightness,SetBrightness}
-    peer=(label=unconfined),
+    peer=(label="{upowerd,unconfined}"),
 
 # gnome-settings-daemon
 #include <abstractions/dbus-session-strict>
@@ -74,13 +74,13 @@ dbus (send)
     path=/org/gnome/SettingsDaemon/Power
     interface=org.freedesktop.DBus.Introspectable
     member=Introspect
-    peer=(label=unconfined),
+    peer=(label="{gsd-power,unconfined}"),
 dbus (send)
     bus=session
     path=/org/gnome/SettingsDaemon/Power
     interface=org.gnome.SettingsDaemon.Power.Screen
     member=Step{Down,Up}
-    peer=(label=unconfined),
+    peer=(label="{gsd-power,unconfined}"),
 
 /sys/class/backlight/ r,
 

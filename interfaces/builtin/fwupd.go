@@ -182,7 +182,7 @@ const fwupdPermanentSlotAppArmor = `
       path=/org/freedesktop/DBus
       interface=org.freedesktop.DBus
       member=GetConnectionUnixUser
-      peer=(label=unconfined),
+      peer=(label="{dbus-system,unconfined}"),
 
   # Allow binding the service to the requested connection name
   dbus (bind)
@@ -195,49 +195,49 @@ const fwupdPermanentSlotAppArmor = `
       interface=org.freedesktop.DBus.Properties
       path=/org/freedesktop/systemd1
       member=Get{,All}
-      peer=(label=unconfined),
+      peer=(label="{systemd,unconfined}"),
 
   dbus (send)
       bus=system
       interface=org.freedesktop.DBus.Properties
       path=/org/freedesktop/systemd1/unit/snap_2dfwupd_2dfwupd_2dservice
       member=GetAll
-      peer=(label=unconfined),
+      peer=(label="{systemd,unconfined}"),
 
   dbus (send)
       bus=system
       path=/org/freedesktop/systemd1
       interface=org.freedesktop.systemd1.Manager
       member=GetUnit
-      peer=(label=unconfined),
+      peer=(label="{systemd,unconfined}"),
 
   dbus (send)
       bus=system
       interface=org.freedesktop.systemd1.Unit
       path=/org/freedesktop/systemd1/unit/snap_2dfwupd_2dfwupd_2dservice
       member=Stop
-      peer=(label=unconfined),
+      peer=(label="{systemd,unconfined}"),
 
   dbus (receive)
       bus=system
       path=/org/freedesktop/systemd1/unit/snap_2dfwupd_2dfwupd_2dservice
       interface=org.freedesktop.DBus.Properties
       member="PropertiesChanged"
-      peer=(label=unconfined),
+      peer=(label="{systemd,unconfined}"),
 
   dbus (receive)
       bus=system
       path=/org/freedesktop/systemd1
       interface=org.freedesktop.systemd1.Manager
       member="Job{New,Removed}"
-      peer=(label=unconfined),
+      peer=(label="{systemd,unconfined}"),
 
   dbus (send)
       bus=system
       path=/org/freedesktop/login1
       interface=org.freedesktop.login1.Manager
       member={Inhibit,Reboot}
-      peer=(label=unconfined),
+      peer=(label="{systemd-logind,unconfined}"),
 `
 
 const fwupdPermanentSlotAppArmorClassic = `
@@ -307,21 +307,21 @@ const fwupdConnectedPlugAppArmor = `
       path=/org/freedesktop/systemd1
       interface=org.freedesktop.systemd1.Manager
       member="GetDefaultTarget"
-      peer=(label=unconfined),
+      peer=(label="{systemd,unconfined}"),
 
   dbus (send)
       bus=system
       interface=org.freedesktop.DBus.Properties
       path=/org/freedesktop/systemd1
       member=Get{,All}
-      peer=(label=unconfined),
+      peer=(label="{systemd,unconfined}"),
 
   dbus (send)
       bus=system
       path=/org/freedesktop/systemd1
       interface=org.freedesktop.systemd1.Manager
       member=GetUnit
-      peer=(label=unconfined),
+      peer=(label="{systemd,unconfined}"),
 `
 
 const fwupdConnectedSlotAppArmor = `
@@ -429,7 +429,7 @@ func (iface *fwupdInterface) AppArmorConnectedPlug(spec *apparmor.Specification,
 	old := "###SLOT_SECURITY_TAGS###"
 	var new string
 	if implicitSystemConnectedSlot(slot) {
-		new = "unconfined"
+		new = `"{fwupd,unconfined}"`
 	} else {
 		new = slot.LabelExpression()
 	}

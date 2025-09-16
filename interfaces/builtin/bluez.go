@@ -130,7 +130,7 @@ dbus (receive, send)
     bus=system
     path=/org/freedesktop/hostname1
     interface=org.freedesktop.DBus.Properties
-    peer=(label=unconfined),
+    peer=(label="{systemd-hostnamed,unconfined}"),
 
 # do not use peer=(label=unconfined) here since this is DBus activated
 dbus (send)
@@ -170,27 +170,27 @@ dbus (receive, send)
 
 dbus (send)
     bus=system
-    peer=(name=org.bluez, label=unconfined),
+    peer=(name=org.bluez, label="{bluetoothd,unconfined}"),
 
 dbus (send)
     bus=system
-    peer=(name=org.bluez.obex, label=unconfined),
+    peer=(name=org.bluez.obex, label="{obexd,unconfined}"),
 
 dbus (send)
     bus=system
-    peer=(name=org.bluez.mesh, label=unconfined),
+    peer=(name=org.bluez.mesh, label="{bluetoothd,unconfined}"),
 
 dbus (receive)
     bus=system
     path=/
     interface=org.freedesktop.DBus.ObjectManager
-    peer=(label=unconfined),
+    peer=(label="{bluetoothd,obexd,unconfined}"),
 
 dbus (receive)
     bus=system
     path=/org/bluez{,/**}
     interface=org.freedesktop.DBus.*
-    peer=(label=unconfined),
+    peer=(label="{bluetoothd,unconfined}"),
 
 # Allow access to bluetooth audio streams
 network bluetooth,
@@ -270,7 +270,7 @@ func (iface *bluezInterface) AppArmorConnectedPlug(spec *apparmor.Specification,
 	old := "###SLOT_SECURITY_TAGS###"
 	var new string
 	if release.OnClassic {
-		new = "unconfined"
+		new = `"{bluetoothd,unconfined}"`
 	} else {
 		new = slot.LabelExpression()
 	}
