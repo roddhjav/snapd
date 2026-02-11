@@ -80,7 +80,7 @@ dbus (send)
     path=/io/snapcraft/PrivilegedDesktopLauncher
     interface=io.snapcraft.PrivilegedDesktopLauncher
     member=OpenDesktopEntry
-    peer=(label=unconfined),
+    peer=(label="{snap,unconfined}"),
 `
 
 func (iface *desktopLaunchInterface) Name() string {

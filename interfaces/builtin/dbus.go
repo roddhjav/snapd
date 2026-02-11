@@ -51,27 +51,30 @@ const dbusPermanentSlotAppArmor = `
 
 #include <abstractions/###DBUS_ABSTRACTION###>
 
+unix type=stream peer=(label=###DBUS_ABSTRACTION###),
+unix type=stream peer=(label=unconfined),
+
 # register on DBus
 dbus (send)
     bus=###DBUS_BUS###
     path=/org/freedesktop/DBus
     interface=org.freedesktop.DBus
     member="{Request,Release}Name"
-    peer=(name=org.freedesktop.DBus, label=unconfined),
+    peer=(name=org.freedesktop.DBus, label="{dbus-###DBUS_BUS###,unconfined}"),
 
 dbus (send)
     bus=###DBUS_BUS###
     path=/org/freedesktop/DBus
     interface=org.freedesktop.DBus
     member="GetConnectionUnix{ProcessID,User}"
-    peer=(name=org.freedesktop.DBus, label=unconfined),
+    peer=(name=org.freedesktop.DBus, label="{dbus-###DBUS_BUS###,unconfined}"),
 
 dbus (send)
     bus=###DBUS_BUS###
     path=/org/freedesktop/DBus
     interface=org.freedesktop.DBus
     member="GetConnectionCredentials"
-    peer=(name=org.freedesktop.DBus, label=unconfined),
+    peer=(name=org.freedesktop.DBus, label="{dbus-###DBUS_BUS###,unconfined}"),
 
 # bind to a well-known DBus name: ###DBUS_NAME###
 dbus (bind)
@@ -100,43 +103,44 @@ dbus (bind)
 dbus (receive)
     bus=###DBUS_BUS###
     path=###DBUS_PATH###
-    peer=(name=org.freedesktop.DBus, label=unconfined),
+    peer=(name=org.freedesktop.DBus, label="{dbus-###DBUS_BUS###,unconfined}"),
 dbus (send)
     bus=###DBUS_BUS###
     path=###DBUS_PATH###
     interface=org.freedesktop.DBus.Properties
-    peer=(name=org.freedesktop.DBus, label=unconfined),
+    peer=(name=org.freedesktop.DBus, label="{dbus-###DBUS_BUS###,unconfined}"),
 
 # Allow us to introspect org.freedesktop.DBus (needed by pydbus)
 dbus (send)
     bus=###DBUS_BUS###
     interface=org.freedesktop.DBus.Introspectable
     member=Introspect
-    peer=(name=org.freedesktop.DBus, label=unconfined),
+    peer=(name=org.freedesktop.DBus, label="{dbus-###DBUS_BUS###,unconfined}"),
 `
 
 const dbusPermanentSlotAppArmorClassic = `
+#FIXME: unconfined is not valid for apparmor.d as we are always confined to something.
+# Thus, unconfined (ie: we don't know what peer is) mean not mentioning peer at all
+# It could also be peer=(label="{unconfined,*}") but that would be the same.
+
 # allow unconfined clients to introspect us on classic
 dbus (receive)
     bus=###DBUS_BUS###
     interface=org.freedesktop.DBus.Introspectable
-    member=Introspect
-    peer=(label=unconfined),
+    member=Introspect,
 
 # allow us to respond to unconfined clients via ###DBUS_INTERFACE###
 # on classic (send should be handled via another snappy interface).
 dbus (receive)
     bus=###DBUS_BUS###
-    interface=###DBUS_INTERFACE###
-    peer=(label=unconfined),
+    interface=###DBUS_INTERFACE###,
 
 # allow us to respond to unconfined clients via ###DBUS_PATH### (eg,
 # org.freedesktop.*, org.gtk.Application, etc) on classic (send should be
 # handled via another snappy interface).
 dbus (receive)
     bus=###DBUS_BUS###
-    path=###DBUS_PATH###
-    peer=(label=unconfined),
+    path=###DBUS_PATH###,
 `
 
 const dbusPermanentSlotDBus = `

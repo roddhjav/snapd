@@ -43,65 +43,65 @@ dbus (receive, send)
 	bus=session
 	interface=org.freedesktop.DBus.ObjectManager
 	path=/org/gnome/evolution/dataserver{,/**}
-	peer=(label=unconfined),
+	peer=(label="{evolution-calendar-factory,unconfined}"),
 
 # Allow access to properties on sources
 dbus (receive, send)
 	bus=session
 	interface=org.freedesktop.DBus.Properties
 	path=/org/gnome/evolution/dataserver/SourceManager{,/**}
-	peer=(label=unconfined),
+	peer=(label="{evolution-source-registry,unconfined}"),
 dbus (receive, send)
 	bus=session
 	interface=org.freedesktop.DBus.Properties
 	path=/org/gnome/evolution/dataserver/Calendar{,/**}
-	peer=(label=unconfined),
+	peer=(label="{evolution-calendar-factory,unconfined}"),
 dbus (receive, send)
 	bus=session
 	interface=org.freedesktop.DBus.Properties
 	path=/org/gnome/evolution/dataserver/CalendarFactory
-	peer=(label=unconfined),
+	peer=(label="{evolution-calendar-factory,unconfined}"),
 dbus (receive, send)
 	bus=session
 	interface=org.freedesktop.DBus.Properties
 	path=/org/gnome/evolution/dataserver/CalendarView{,/**}
-	peer=(label=unconfined),
+	peer=(label="{evolution-calendar-factory,unconfined}"),
 dbus (receive, send)
 	bus=session
 	interface=org.freedesktop.DBus.Properties
 	path=/org/gnome/evolution/dataserver/Subprocess{,/**}
-	peer=(label=unconfined),
+	peer=(label="{evolution-calendar-factory,unconfined}"),
 # Allow access to methods
 dbus (receive, send)
 	bus=session
 	interface=org.gnome.evolution.dataserver.Calendar
 	path=/org/gnome/evolution/dataserver/{Subprocess,Calendar}{,/**}
-	peer=(label=unconfined),
+	peer=(label="{evolution-calendar-factory,unconfined}"),
 dbus (receive, send)
 	bus=session
 	interface=org.gnome.evolution.dataserver.CalendarFactory
 	path=/org/gnome/evolution/dataserver/CalendarFactory
-	peer=(label=unconfined),
+	peer=(label="{evolution-calendar-factory,unconfined}"),
 dbus (receive, send)
 	bus=session
 	interface=org.gnome.evolution.dataserver.CalendarView
 	path=/org/gnome/evolution/dataserver/CalendarView{,/**}
-	peer=(label=unconfined),
+	peer=(label="{evolution-calendar-factory,unconfined}"),
 dbus (receive, send)
 	bus=session
 	interface=org.gnome.evolution.dataserver.Source
 	path=/org/gnome/evolution/dataserver/SourceManager{,/**}
-	peer=(label=unconfined),
+	peer=(label="{evolution-source-registry,unconfined}"),
 dbus (receive, send)
 	bus=session
 	interface=org.gnome.evolution.dataserver.Source.Removable
 	path=/org/gnome/evolution/dataserver/SourceManager{,/**}
-	peer=(label=unconfined),
+	peer=(label="{evolution-source-registry,unconfined}"),
 dbus (receive, send)
 	bus=session
 	interface=org.gnome.evolution.dataserver.SourceManager
 	path=/org/gnome/evolution/dataserver/SourceManager
-	peer=(label=unconfined),
+	peer=(label="{evolution-source-registry,unconfined}"),
 
 # Allow clients to introspect the service
 dbus (send)
@@ -109,25 +109,25 @@ dbus (send)
 	interface=org.freedesktop.DBus.Introspectable
 	path=/org/gnome/evolution/dataserver/Calendar{,/**}
 	member=Introspect
-	peer=(label=unconfined),
+	peer=(label="{evolution-calendar-factory,unconfined}"),
 dbus (send)
 	bus=session
 	interface=org.freedesktop.DBus.Introspectable
 	path=/org/gnome/evolution/dataserver/CalendarFactory
 	member=Introspect
-	peer=(label=unconfined),
+	peer=(label="{evolution-calendar-factory,unconfined}"),
 dbus (send)
 	bus=session
 	interface=org.freedesktop.DBus.Introspectable
 	path=/org/gnome/evolution/dataserver/CalendarView{,/**}
 	member=Introspect
-	peer=(label=unconfined),
+	peer=(label="{evolution-calendar-factory,unconfined}"),
 dbus (send)
 	bus=session
 	interface=org.freedesktop.DBus.Introspectable
 	path=/org/gnome/evolution/dataserver/SourceManager{,/**}
 	member=Introspect
-	peer=(label=unconfined),
+	peer=(label="{evolution-source-registry,unconfined}"),
 `
 
 func init() {

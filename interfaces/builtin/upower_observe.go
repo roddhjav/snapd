@@ -78,7 +78,7 @@ dbus (receive)
     bus=system
     path=/org/freedesktop/login1{,/**}
     interface=org.freedesktop.DBus.Properties
-    peer=(label=unconfined),
+    peer=(label="{systemd-logind,unconfined}"),
 # do not use peer=(label=unconfined) here since this is DBus activated
 dbus (send)
     bus=system
@@ -91,7 +91,7 @@ dbus (receive)
     bus=system
     path=/org/freedesktop/login1{,/**}
     interface=org.freedesktop.login1.*
-    peer=(label=unconfined),
+    peer=(label="{systemd-logind,unconfined}"),
 
 # Allow access to logind service as we need to query it for possible
 # power states and trigger these when the battery gets low and the
@@ -101,7 +101,7 @@ dbus (send)
     path=/org/freedesktop/login1{,/**}
     interface=org.freedesktop.login1.Manager
     member={CanPowerOff,CanSuspend,CanHibernate,CanSuspendThenHibernate,CanHybridSleep,PowerOff,Suspend,Hibernate,SuspendThenHybernate,HybridSleep,ListInhibitors,Inhibit}
-    peer=(label=unconfined),
+    peer=(label="{systemd-logind,unconfined}"),
 `
 
 const upowerObserveConnectedSlotAppArmor = `
@@ -235,7 +235,7 @@ func (iface *upowerObserveInterface) AppArmorConnectedPlug(spec *apparmor.Specif
 	new := slot.LabelExpression()
 	if implicitSystemConnectedSlot(slot) {
 		// Let confined apps access unconfined upower on classic
-		new = "unconfined"
+		new = `"{upowerd,unconfined}"`
 	}
 	snippet := strings.Replace(upowerObserveConnectedPlugAppArmor, old, new, -1)
 	spec.AddSnippet(snippet)

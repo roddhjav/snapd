@@ -126,6 +126,7 @@ const x11ConnectedPlugAppArmor = `
 owner @{HOME}/.local/share/fonts/{,**} r,
 /var/cache/fontconfig/   r,
 /var/cache/fontconfig/** mr,
+owner @{HOME}/.local/share/fonts/.uuid.TMP-?????? w,
 
 # Allow access to the user specific copy of the xauth file specified
 # in the XAUTHORITY environment variable, that "snap run" creates on

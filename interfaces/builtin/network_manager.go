@@ -148,49 +148,49 @@ dbus send
      path="/org/freedesktop/resolve1"
      interface="org.freedesktop.resolve1.Manager"
      member="Resolve{Address,Hostname,Record,Service}"
-     peer=(label=unconfined),
+     peer=(label="{systemd-resolved,unconfined}"),
 
 dbus (send)
      bus=system
      path="/org/freedesktop/resolve1"
      interface="org.freedesktop.resolve1.Manager"
      member="SetLink{DefaultRoute,DNSOverTLS,DNS,DNSEx,DNSSEC,DNSSECNegativeTrustAnchors,MulticastDNS,Domains,LLMNR}"
-     peer=(label=unconfined),
+     peer=(label="{systemd-resolved,unconfined}"),
 
 dbus (send)
      bus=system
      path="/org/freedesktop/resolve1"
      interface="org.freedesktop.resolve1.Manager"
      member="GetLink"
-     peer=(name="org.freedesktop.resolve1", label=unconfined),
+     peer=(name="org.freedesktop.resolve1", label="{systemd-resolved,unconfined}"),
 
 dbus (send)
      bus=system
      path="/org/freedesktop/resolve1/link/*"
      interface="org.freedesktop.resolve1.Link"
      member="Set{DNS,DNSSEC,DNSSECNegativeTrustAnchors,MulticastDNS,Domains,LLMNR}"
-     peer=(name="org.freedesktop.resolve1", label=unconfined),
+     peer=(name="org.freedesktop.resolve1", label="{systemd-resolved,unconfined}"),
 
 dbus (send)
    bus=system
    path=/org/freedesktop/DBus
    interface=org.freedesktop.DBus
    member={Request,Release}Name
-   peer=(name=org.freedesktop.DBus, label=unconfined),
+   peer=(name=org.freedesktop.DBus, label="{dbus-systemd,unconfined}"),
 
 dbus (receive, send)
    bus=system
    path=/org/freedesktop/DBus
    interface=org.freedesktop.DBus
    member=GetConnectionUnixProcessID
-   peer=(label=unconfined),
+   peer=(label="{dbus-systemd,unconfined}"),
 
 dbus (receive, send)
    bus=system
    path=/org/freedesktop/DBus
    interface=org.freedesktop.DBus
    member=GetConnectionUnixUser
-   peer=(label=unconfined),
+   peer=(label="{dbus-systemd,unconfined}"),
 
 # Allow binding the service to the requested connection name
 dbus (bind)
@@ -207,28 +207,28 @@ dbus (receive, send)
     bus=system
     path=/org/freedesktop/NetworkManager{,/**}
     interface=org.freedesktop.NetworkManager*
-    peer=(label=unconfined),
+    peer=(label="{NetworkManager,unconfined}"),
 
 # Allow traffic to/from org.freedesktop.DBus for NetworkManager service
 dbus (receive, send)
     bus=system
     path=/org/freedesktop/NetworkManager{,/**}
     interface=org.freedesktop.DBus.*
-    peer=(label=unconfined),
+    peer=(label="{NetworkManager,unconfined}"),
 
 # Allow ObjectManager methods from and signals to unconfined clients.
 dbus (receive, send)
     bus=system
     path=/org/freedesktop
     interface=org.freedesktop.DBus.ObjectManager
-    peer=(label=unconfined),
+    peer=(label="{NetworkManager,unconfined}"),
 
 # Allow access to hostname system service
 dbus (receive, send)
     bus=system
     path=/org/freedesktop/hostname1
     interface=org.freedesktop.DBus.Properties
-    peer=(label=unconfined),
+    peer=(label="{systemd-hostnamed,unconfined}"),
 # do not use peer=(label=unconfined) here since this is DBus activated
 dbus (send)
     bus=system
@@ -241,7 +241,7 @@ dbus(receive, send)
     path=/org/freedesktop/hostname1
     interface=org.freedesktop.hostname1
     member={Set,SetStatic}Hostname
-    peer=(label=unconfined),
+    peer=(label="{systemd-hostnamed,unconfined}"),
 # do not use peer=(label=unconfined) here since this is DBus activated
 dbus (send)
     bus=system
@@ -261,25 +261,25 @@ dbus (receive)
     path=/org/freedesktop/login1
     member=PrepareForSleep
     interface=org.freedesktop.login1.Manager
-    peer=(label=unconfined),
+    peer=(label="{systemd-logind,unconfined}"),
 dbus (receive)
     bus=system
     path=/org/freedesktop/login1
     interface=org.freedesktop.login1.Manager
     member=Session{New,Removed}
-    peer=(label=unconfined),
+    peer=(label="{systemd-logind,unconfined}"),
 
 # Allow access to wpa-supplicant for managing WiFi networks
 dbus (receive, send)
     bus=system
     path=/fi/w1/wpa_supplicant1{,/**}
     interface=fi.w1.wpa_supplicant1*
-    peer=(label=unconfined),
+    peer=(label="{wpa-supplicant,unconfined}"),
 dbus (receive, send)
     bus=system
     path=/fi/w1/wpa_supplicant1{,/**}
     interface=org.freedesktop.DBus.*
-    peer=(label=unconfined),
+    peer=(label="{wpa-supplicant,unconfined}"),
 `
 
 const networkManagerConnectedSlotAppArmor = `
@@ -336,7 +336,7 @@ dbus (send)
    path=/org/freedesktop/DBus
    interface=org.freedesktop.DBus
    member=GetConnectionUnixUser
-   peer=(label=unconfined),
+   peer=(label="{dbus-system,unconfined}"),
 `
 
 const networkManagerConnectedPlugIntrospectionSnippet = `
@@ -546,7 +546,7 @@ func (iface *networkManagerInterface) AppArmorConnectedPlug(spec *apparmor.Speci
 	if release.OnClassic {
 		// If we're running on classic NetworkManager will be part
 		// of the OS snap and will run unconfined.
-		new = "unconfined"
+		new = `"{NetworkManager,unconfined}"`
 	} else {
 		new = slot.LabelExpression()
 	}

@@ -93,6 +93,21 @@ var templateCommon = `
   #include <abstractions/openssl>
   ###KERNEL_MODULES_AND_FIRMWARE###
 
+  # Htop like programs can send any signals to any processes
+  signal receive                           peer=btop,
+  signal receive                           peer=htop,
+  signal receive                           peer=pkill,
+  signal receive                           peer=top,
+  signal receive set=(cont,term,kill,stop) peer=gnome-system-monitor,
+
+  # Allow to receive termination signal from manager such as sudo, login, shutdown or systemd
+  signal receive                           peer=su,
+  signal receive set=(winch hup term)      peer=sudo,
+  signal receive set=(winch hup term)      peer=sudo-rs,
+  signal receive set=(cont,term,kill,stop) peer=gnome-shell,
+  signal receive set=(cont,term,kill,stop) peer=login,
+  signal receive set=(cont,term,kill,stop) peer=systemd-shutdown,
+
   # While in later versions of the base abstraction, include this explicitly
   # for series 16 and cross-distro
   /etc/ld.so.preload r,
@@ -412,6 +427,14 @@ var templateCommon = `
   unix (bind, listen) addr="@snap.@{SNAP_INSTANCE_NAME}.**",
   unix peer=(label=snap.@{SNAP_INSTANCE_NAME}.*),
 
+  # Allow apps to communicate with the dbus daemon.
+  # Note: this does not grant access to the DBus sockets of well known buses
+  # (will still need to use an appropriate interface for that).
+  unix type=stream peer=(label=dbus-accessibility),
+  unix type=stream peer=(label=dbus-session),
+  unix type=stream peer=(label=dbus-system),
+  unix type=stream peer=(label=unconfined),
+
   # Allow apps from the same package to communicate with each other via DBus.
   # Note: this does not grant access to the DBus sockets of well known buses
   # (will still need to use an appropriate interface for that).
@@ -430,7 +453,19 @@ var templateCommon = `
       path=/org/freedesktop/DBus
       interface=org.freedesktop.DBus.Introspectable
       member=Introspect
-      peer=(label=unconfined),
+      peer=(label="{dbus-system,dbus-session,unconfined}"),
+  dbus (send)
+      bus=session
+      path=/org/freedesktop/DBus
+      interface=org.freedesktop.DBus.Introspectable
+      member=Introspect
+      peer=(label="dbus-session//&unconfined"),
+  dbus (send)
+      bus=system
+      path=/org/freedesktop/DBus
+      interface=org.freedesktop.DBus.Introspectable
+      member=Introspect
+      peer=(label="dbus-system//&unconfined"),
 
   # Allow apps from the same package to signal each other via signals
   signal peer=snap.@{SNAP_INSTANCE_NAME}.*,
@@ -1028,6 +1063,10 @@ profile snap-update-ns.###SNAP_INSTANCE_NAME### (attach_disconnected) {
   @{PROC}/version r,
 
   # Allow reading own cgroups
+        @{sys}/fs/cgroup/user.slice/cpu.max r,
+        @{sys}/fs/cgroup/user.slice/user-*.slice/cpu.max r,
+        @{sys}/fs/cgroup/user.slice/user-*.slice/user@*.service/cpu.max r,
+  owner @{sys}/fs/cgroup/user.slice/user-*.slice/user@*.service/app.slice/cpu.max r,
   owner @{PROC}/@{pid}/cgroup r,
 
   # Allow reading own mountinfo (Go runtime 1.25+)

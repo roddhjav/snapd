@@ -77,14 +77,14 @@ dbus (receive, send)
     bus=system
     path=/org/freedesktop/ColorManager
     interface=org.freedesktop.ColorManager
-    peer=(name=org.freedesktop.ColorManager),
+    peer=(name=org.freedesktop.ColorManager, label="{colord,unconfined}"),
 
 # Allow daemon to send notifications
 dbus (send)
     bus=system
     path=/org/cups/cupsd/Notifier
     interface=org.cups.cupsd.Notifier
-    peer=(label=unconfined),
+    peer=(label="{cups-notifier-dbus,unconfined}"),
 
 # Allow daemon to send signals to its snap_daemon processes
 capability kill,
@@ -153,7 +153,7 @@ func (iface *cupsControlInterface) AppArmorConnectedPlug(spec *apparmor.Specific
 		// cupsd from the OS may be confined or unconfined. Newer
 		// releases may use the 'cupsd' label instead of the old
 		// path-based label.
-		new = "\"{unconfined,/usr/sbin/cupsd,cupsd}\""
+		new = "\"{unconfined,/usr/sbin/cupsd,cupsd,cups-notifier-dbus}\""
 	} else {
 		new = slot.LabelExpression()
 	}

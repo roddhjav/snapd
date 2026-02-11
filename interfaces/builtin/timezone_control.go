@@ -57,14 +57,14 @@ dbus (send)
     path=/org/freedesktop/timedate1
     interface=org.freedesktop.timedate1
     member="SetTimezone"
-    peer=(label=unconfined),
+    peer=(label="{systemd-timedated,unconfined}"),
 
 dbus (send)
     bus=system
     path=/org/freedesktop/timedate1
     interface=org.freedesktop.timedate1
     member="ListTimezones"
-    peer=(label=unconfined),
+    peer=(label="{systemd-timedated,unconfined}"),
 
 # Read all properties from timedate1
 # do not use peer=(label=unconfined) here since this is DBus activated
@@ -80,7 +80,7 @@ dbus (receive)
     path=/org/freedesktop/timedate1
     interface=org.freedesktop.DBus.Properties
     member=PropertiesChanged
-    peer=(label=unconfined),
+    peer=(label="{systemd-timedated,unconfined}"),
 
 # As the core snap ships the timedatectl utility we can also allow
 # clients to use it now that they have access to the relevant

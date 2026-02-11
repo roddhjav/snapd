@@ -51,17 +51,19 @@ const passwordManagerServiceConnectedPlugAppArmor = `
 # isolation. For details, see:
 # - https://standards.freedesktop.org/secret-service/ch03.html
 #
+unix type=stream peer=(label=gnome-keyring-daemon),
+
 dbus (receive, send)
     bus=session
     path=/org/freedesktop/secrets{,/**}
     interface=org.freedesktop.DBus.*
-    peer=(label=unconfined),
+    peer=(label="{gnome-keyring-daemon,unconfined}"),
 
 dbus (receive, send)
     bus=session
     path=/org/freedesktop/secrets{,/**}
     interface=org.freedesktop.Secret.{Collection,Item,Prompt,Service,Session}
-    peer=(label=unconfined),
+    peer=(label="{gnome-keyring-daemon,unconfined}"),
 
 # KWallet's client API is still in use in KDE/Plasma. It's DBus API relies upon
 # member data for access to its 'folders' and 'entries' and it therefore does
@@ -72,13 +74,13 @@ dbus (receive, send)
     bus=session
     path=/modules/kwalletd{,[56]}
     interface=org.freedesktop.DBus.*
-    peer=(label=unconfined),
+    peer=(label="{kwalletd,ksecretd,unconfined}"),
 
 dbus (receive, send)
     bus=session
     path=/modules/kwalletd{,[56]}
     interface=org.kde.KWallet
-    peer=(label=unconfined),
+    peer=(label="{kwalletd,ksecretd,unconfined}"),
 `
 
 func init() {

@@ -59,6 +59,7 @@ dbus (send)
 owner @{HOME}/.local/share/fonts/{,**} r,
 /var/cache/fontconfig/   r,
 /var/cache/fontconfig/** mr,
+owner @{HOME}/.local/share/fonts/.uuid.TMP-?????? w,
 
 # subset of gnome abstraction
 /etc/gnome/defaults.list r,
@@ -109,7 +110,7 @@ dbus (send)
     path=/
     interface=com.canonical.SafeLauncher
     member=OpenURL
-    peer=(label=unconfined),
+    peer=(label="{snap,unconfined}"),
 # ... and this allows access to the new xdg-open service which
 # is now part of snapd itself.
 dbus (send)
@@ -117,7 +118,7 @@ dbus (send)
     path=/io/snapcraft/Launcher
     interface=io.snapcraft.Launcher
     member={OpenURL,OpenFile}
-    peer=(label=unconfined),
+    peer=(label="{snap,unconfined}"),
 
 # Allow use of snapd's internal 'xdg-settings'
 /usr/bin/xdg-settings ixr,
@@ -126,7 +127,7 @@ dbus (send)
     path=/io/snapcraft/Settings
     interface=io.snapcraft.Settings
     member={Check,CheckSub,Get,GetSub,Set,SetSub}
-    peer=(label=unconfined),
+    peer=(label="{snap,unconfined}"),
 
 # input methods (ibus)
 # subset of ibus abstraction
@@ -260,19 +261,19 @@ dbus (send)
     path=/org/a11y/bus
     interface=org.a11y.Bus
     member=GetAddress
-    peer=(label=unconfined),
+    peer=(label="{dbus-accessibility,unconfined}"),
 dbus (send)
     bus=session
     path=/org/a11y/bus
     interface=org.freedesktop.DBus.Properties
     member=Get{,All}
-    peer=(label=unconfined),
+    peer=(label="{dbus-accessibility,unconfined}"),
 
 # unfortunate, but org.a11y.atspi is not designed for separation
 dbus (receive, send)
     bus=accessibility
     path=/org/a11y/atspi/**
-    peer=(label=unconfined),
+    peer=(label="{at-spi2-registryd,unconfined}"),
 
 # org.freedesktop.Accounts
 dbus (send)
@@ -280,14 +281,14 @@ dbus (send)
     path=/org/freedesktop/Accounts
     interface=org.freedesktop.DBus.Introspectable
     member=Introspect
-    peer=(label=unconfined),
+    peer=(label="{accounts-daemon,unconfined}"),
 
 dbus (send)
     bus=system
     path=/org/freedesktop/Accounts
     interface=org.freedesktop.Accounts
     member=FindUserById
-    peer=(label=unconfined),
+    peer=(label="{accounts-daemon,unconfined}"),
 
 # Get() is an information leak
 # TODO: verify what it is leaking
@@ -296,7 +297,7 @@ dbus (receive, send)
     path=/org/freedesktop/Accounts/User[0-9]*
     interface=org.freedesktop.DBus.Properties
     member={Get,PropertiesChanged}
-    peer=(label=unconfined),
+    peer=(label="{accounts-daemon,unconfined}"),
 
 # gmenu
 # Note: the gmenu DBus api was not designed for application isolation and apps
@@ -311,14 +312,12 @@ dbus (receive, send)
 dbus (send)
     bus=session
     interface=org.gtk.Actions
-    member=Changed
-    peer=(label=unconfined),
+    member=Changed,
 
 dbus (receive)
     bus=session
     interface=org.gtk.Actions
-    member={Activate,DescribeAll,SetState}
-    peer=(label=unconfined),
+    member={Activate,DescribeAll,SetState},
 
 dbus (receive)
     bus=session
@@ -344,12 +343,12 @@ dbus (send)
 dbus (send)
     bus=session
     interface=com.canonical.SafeLauncher.OpenURL
-    peer=(label=unconfined),
+    peer=(label="{snap,unconfined}"),
 # new url helper (part of snap userd)
 dbus (send)
     bus=session
     interface=io.snapcraft.Launcher.OpenURL
-    peer=(label=unconfined),
+    peer=(label="{snap,unconfined}"),
 
 # dbusmenu
 dbus (send)
@@ -393,14 +392,14 @@ dbus (send)
     path=/StatusNotifierWatcher
     interface=org.freedesktop.DBus.Introspectable
     member=Introspect
-    peer=(name=org.kde.StatusNotifierWatcher, label=unconfined),
+    peer=(name=org.kde.StatusNotifierWatcher, label="{plasmashell,gnome-shell,unconfined}"),
 
 dbus (send)
     bus=session
     path=/org/freedesktop/DBus
     interface=org.freedesktop.DBus
     member="{GetConnectionUnixProcessID,RequestName,ReleaseName}"
-    peer=(name=org.freedesktop.DBus, label=unconfined),
+    peer=(name=org.freedesktop.DBus, label="{dbus-session,unconfined}"),
 
 dbus (bind)
     bus=session
@@ -411,42 +410,42 @@ dbus (send)
     path=/StatusNotifierWatcher
     interface=org.freedesktop.DBus.Properties
     member=Get
-    peer=(name=org.kde.StatusNotifierWatcher, label=unconfined),
+    peer=(name=org.kde.StatusNotifierWatcher, label="{plasmashell,gnome-shell,unconfined}"),
 
 dbus (send)
     bus=session
     path=/{StatusNotifierWatcher,org/ayatana/NotificationItem/*}
     interface=org.kde.StatusNotifierWatcher
     member=RegisterStatusNotifierItem
-    peer=(label="{plasmashell,unconfined}"),
+    peer=(label="{plasmashell,gnome-shell,unconfined}"),
 
 dbus (send)
     bus=session
     path=/{StatusNotifierItem,org/ayatana/NotificationItem/*}
     interface=org.kde.StatusNotifierItem
     member="New{AttentionIcon,Icon,IconThemePath,OverlayIcon,Status,Title,ToolTip}"
-    peer=(label="{plasmashell,unconfined}"),
+    peer=(label="{plasmashell,gnome-shell,unconfined}"),
 
 dbus (receive)
     bus=session
     path=/{StatusNotifierItem,org/ayatana/NotificationItem/*}
     interface=org.kde.StatusNotifierItem
     member={Activate,ContextMenu,Scroll,SecondaryActivate,ProvideXdgActivationToken,XAyatanaSecondaryActivate}
-    peer=(label="{plasmashell,unconfined}"),
+    peer=(label="{plasmashell,gnome-shell,unconfined}"),
 
 dbus (send)
     bus=session
     path=/{StatusNotifierItem/menu,org/ayatana/NotificationItem/*/Menu}
     interface=com.canonical.dbusmenu
     member="{LayoutUpdated,ItemsPropertiesUpdated}"
-    peer=(label="{plasmashell,unconfined}"),
+    peer=(label="{plasmashell,gnome-shell,unconfined}"),
 
 dbus (receive)
     bus=session
     path=/{StatusNotifierItem,StatusNotifierItem/menu,org/ayatana/NotificationItem/**}
     interface={org.freedesktop.DBus.Properties,com.canonical.dbusmenu}
     member={Get*,AboutTo*,Event*}
-    peer=(label="{plasmashell,unconfined}"),
+    peer=(label="{plasmashell,gnome-shell,unconfined}"),
 
 # notifications
 dbus (send)
@@ -454,14 +453,14 @@ dbus (send)
     path=/org/freedesktop/Notifications
     interface=org.freedesktop.Notifications
     member="{GetCapabilities,GetServerInformation,Notify,CloseNotification}"
-    peer=(label="{plasmashell,unconfined}"),
+    peer=(label="{plasmashell,gjs,unconfined}"),
 
 dbus (receive)
     bus=session
     path=/org/freedesktop/Notifications
     interface=org.freedesktop.Notifications
     member={ActionInvoked,NotificationClosed,NotificationReplied}
-    peer=(label="{plasmashell,unconfined}"),
+    peer=(label="{plasmashell,gjs,unconfined}"),
 
 # KDE Plasma's Inhibited property indicating "do not disturb" mode
 # https://invent.kde.org/plasma/plasma-workspace/-/blob/master/libnotificationmanager/dbus/org.freedesktop.Notifications.xml#L42
@@ -470,14 +469,14 @@ dbus (send)
     path=/org/freedesktop/Notifications
     interface=org.freedesktop.DBus.Properties
     member="Get{,All}"
-    peer=(label="{plasmashell,unconfined}"),
+    peer=(label="{plasmashell,gjs,unconfined}"),
 
 dbus (receive)
     bus=session
     path=/org/freedesktop/Notifications
     interface=org.freedesktop.DBus.Properties
     member=PropertiesChanged
-    peer=(label="{plasmashell,unconfined}"),
+    peer=(label="{plasmashell,gjs,unconfined}"),
 
 dbus (send)
     bus=session
@@ -564,7 +563,13 @@ dbus (send)
     path=/org/freedesktop/DBus
     interface=org.freedesktop.DBus
     member=ListNames
-    peer=(name=org.freedesktop.DBus, label=unconfined),
+    peer=(name=org.freedesktop.DBus, label="{dbus-session,unconfined}"),
+dbus (send)
+    bus=session
+    path=/org/freedesktop/DBus
+    interface=org.freedesktop.DBus
+    member=ListNames
+    peer=(name=org.freedesktop.DBus, label="dbus-session//&unconfined"),
 
 dbus (send)
     bus=session
@@ -578,14 +583,14 @@ dbus (send)
     path=/com/canonical/AppMenu/Registrar
     interface=com.canonical.dbusmenu
     member=UnregisterWindow
-    peer=(label=unconfined),
+    peer=(label="{plasmashell,gnome-shell,unconfined}"),
 
 dbus (receive)
     bus=session
     path=/com/canonical/menu/[0-9]*
     interface="{org.freedesktop.DBus.Properties,com.canonical.dbusmenu}"
     member="{GetAll,GetLayout}"
-    peer=(label="{plasmashell,unconfined}"),
+    peer=(label="{plasmashell,gnome-shell,unconfined}"),
 
 # Allow requesting interest in receiving media key events. This tells Gnome
 # settings that our application should be notified when key events we are
@@ -594,13 +599,13 @@ dbus (receive, send)
   bus=session
   interface=org.gnome.SettingsDaemon.MediaKeys
   path=/org/gnome/SettingsDaemon/MediaKeys
-  peer=(label=unconfined),
+  peer=(label="{gsd-media-keys,unconfined}"),
 dbus (send)
   bus=session
   interface=org.freedesktop.DBus.Properties
   path=/org/gnome/SettingsDaemon/MediaKeys
   member="Get{,All}"
-  peer=(label=unconfined),
+  peer=(label="{gsd-media-keys,unconfined}"),
 
 # Allow checking status, activating and locking the screensaver
 # mate

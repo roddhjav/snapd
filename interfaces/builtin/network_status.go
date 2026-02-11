@@ -38,7 +38,7 @@ dbus (send, receive)
     bus=session
     interface=org.freedesktop.portal.NetworkMonitor
     path=/org/freedesktop/portal/desktop
-    peer=(label=unconfined),
+    peer=(label="{xdg-desktop-portal,unconfined}"),
 `
 
 type networkStatusInterface struct {

@@ -72,7 +72,7 @@ dbus (send)
     interface=io.netplan.Netplan
     path=/io/netplan/Netplan
 	member={Generate,Apply,Info,Config}
-	peer=(label=unconfined),
+	peer=(label="{netplan,unconfined}"),
 
 # This is the interface for configuration objects
 dbus (send)
@@ -80,7 +80,7 @@ dbus (send)
     interface=io.netplan.Netplan.Config
     path=/io/netplan/Netplan/config/*
 	member={Get,Set,Try,Cancel,Apply}
-	peer=(label=unconfined),
+	peer=(label="{netplan,unconfined}"),
 `
 
 func init() {

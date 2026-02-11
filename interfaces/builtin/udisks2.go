@@ -60,14 +60,14 @@ dbus (send)
     path=/org/freedesktop/DBus
     interface=org.freedesktop.DBus
     member="{Request,Release}Name"
-    peer=(name=org.freedesktop.DBus, label=unconfined),
+    peer=(name=org.freedesktop.DBus, label="{dbus-system,unconfined}"),
 
 dbus (send)
     bus=system
     path=/org/freedesktop/DBus
     interface=org.freedesktop.DBus
     member="GetConnectionUnix{ProcessID,User}"
-    peer=(label=unconfined),
+    peer=(label="{dbus-system,unconfined}"),
 
 # Allow accessing logind services to reinitialise devices on resume
 dbus (receive)
@@ -75,7 +75,7 @@ dbus (receive)
     path=/org/freedesktop/login1
     interface=org.freedesktop.login1.Manager
     member=PrepareForSleep
-    peer=(label=unconfined),
+    peer=(label="{systemd-logind,unconfined}"),
 # do not use peer=(label=unconfined) here since this is DBus activated
 dbus (send)
     bus=system
@@ -94,7 +94,7 @@ dbus (receive, send)
     bus=system
     path=/org/freedesktop/UDisks2{,/**}
     interface=org.freedesktop.DBus*
-    peer=(label=unconfined),
+    peer=(label="{dbus-system,unconfined}"),
 
 # Needed for mount/unmount operations
 capability sys_admin,
@@ -428,7 +428,7 @@ func (iface *udisks2Interface) AppArmorConnectedPlug(spec *apparmor.Specificatio
 	old := "###SLOT_SECURITY_TAGS###"
 	var new string
 	if implicitSystemConnectedSlot(slot) {
-		new = "unconfined"
+		new = `"{udisksd,unconfined}"`
 	} else {
 		new = slot.LabelExpression()
 	}

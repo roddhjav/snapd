@@ -139,7 +139,7 @@ dbus (receive)
     path=/org/freedesktop/login1
     interface=org.freedesktop.login1.Manager
     member={PrepareForSleep,SessionNew,SessionRemoved}
-    peer=(label=unconfined),
+    peer=(label="{systemd-logind,unconfined}"),
 # do not use peer=(label=unconfined) here since this is DBus activated
 dbus (send)
     bus=system
@@ -220,12 +220,12 @@ dbus (receive, send)
     bus=system
     path=/org/freedesktop/ModemManager1{,/**}
     interface=org.freedesktop.ModemManager1*
-    peer=(label=unconfined),
+    peer=(label="{ModemManager,unconfined}"),
 dbus (receive, send)
     bus=system
     path=/org/freedesktop/ModemManager1{,/**}
     interface=org.freedesktop.DBus.*
-    peer=(label=unconfined),
+    peer=(label="{ModemManager,unconfined}"),
 
 # do not use peer=(label=unconfined) here since this is DBus activated
 dbus (send)

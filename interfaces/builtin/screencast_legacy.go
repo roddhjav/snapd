@@ -44,12 +44,12 @@ dbus (send)
     path=/org/gnome/Shell/Screen{cast,shot}
     interface=org.freedesktop.DBus.Properties
     member=Get{,All}
-    peer=(label=unconfined),
+    peer=(label="{gjs,unconfined}"),
 dbus (send)
     bus=session
     path=/org/gnome/Shell/Screen{cast,shot}
     interface=org.gnome.Shell.Screen{cast,shot}
-    peer=(label=unconfined),
+    peer=(label="{gjs,unconfined}"),
 `
 
 func init() {

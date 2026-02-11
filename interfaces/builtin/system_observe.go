@@ -157,12 +157,26 @@ dbus (send)
     member=Introspect,
 
 # Allow clients to enumerate DBus connection names on common buses
+# FIXME: "path={/,org/freedesktop/DBus}" is not a valid in dbus path (AARE must start by '/' or '@').
+# It was probably still working because this access was allowed elsewhere over the unconfined label.
 dbus (send)
     bus={session,system}
-    path={/,/org/freedesktop/DBus}
+    path=/{,org/freedesktop/DBus}
     interface=org.freedesktop.DBus
     member={ListNames,ListActivatableNames}
-    peer=(label=unconfined),
+    peer=(label="{dbus-session,dbus-system,unconfined}"),
+dbus (send)
+    bus=session
+    path=/{,org/freedesktop/DBus}
+    interface=org.freedesktop.DBus
+    member={ListNames,ListActivatableNames}
+    peer=(label="dbus-session//&unconfined"),
+dbus (send)
+    bus=system
+    path=/{,org/freedesktop/DBus}
+    interface=org.freedesktop.DBus
+    member={ListNames,ListActivatableNames}
+    peer=(label="dbus-system//&unconfined"),
 
 # Allow clients to obtain the DBus machine ID on common buses. We do not
 # mediate the path since any peer can be used.
@@ -170,7 +184,17 @@ dbus (send)
     bus={session,system}
     interface=org.freedesktop.DBus.Peer
     member=GetMachineId
-    peer=(label=unconfined),
+    peer=(label="{dbus-session,dbus-system,unconfined}"),
+dbus (send)
+    bus=session
+    interface=org.freedesktop.DBus.Peer
+    member=GetMachineId
+    peer=(label="dbus-session//&unconfined"),
+dbus (send)
+    bus=system
+    interface=org.freedesktop.DBus.Peer
+    member=GetMachineId
+    peer=(label="dbus-system//&unconfined"),
 
 # Allow clients to get properties of systemd (the manager) and
 # units
@@ -179,7 +203,7 @@ dbus (send)
     interface=org.freedesktop.DBus.Properties
     path=/org/freedesktop/systemd1{,/**}
     member=Get{,All}
-    peer=(label=unconfined),
+    peer=(label="{systemd,unconfined}"),
 
 # Allow clients to explicitly list units with some of their details (path,
 # status) and get unit path, see
@@ -189,7 +213,7 @@ dbus (send)
     path=/org/freedesktop/systemd1
     interface=org.freedesktop.systemd1.Manager
     member={GetUnit,ListUnits}
-    peer=(label=unconfined),
+    peer=(label="{systemd,unconfined}"),
 
 # Allow reading if protected hardlinks are enabled, but don't allow enabling or
 # disabling them

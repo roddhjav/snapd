@@ -258,21 +258,21 @@ dbus (send)
     path=/org/freedesktop/systemd1
     interface=org.freedesktop.systemd1.Manager
     member={StartTransientUnit,KillUnit,StopUnit,ResetFailedUnit,SetUnitProperties}
-    peer=(name=org.freedesktop.systemd1,label=unconfined),
+    peer=(name=org.freedesktop.systemd1,label="{systemd,unconfined}"),
 
 dbus (receive)
     bus=system
     path=/org/freedesktop/systemd1
     interface=org.freedesktop.systemd1.Manager
     member=JobRemoved
-    peer=(label=unconfined),
+    peer=(label="{systemd,unconfined}"),
 
 dbus (send)
     bus=system
     interface=org.freedesktop.DBus.Properties
     path=/org/freedesktop/systemd1
     member=Get{,All}
-    peer=(name=org.freedesktop.systemd1,label=unconfined),
+    peer=(name=org.freedesktop.systemd1,label="{systemd,unconfined}"),
 
 `
 

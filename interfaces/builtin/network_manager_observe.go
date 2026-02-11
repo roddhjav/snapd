@@ -199,7 +199,7 @@ func (iface *networkManagerObserveInterface) AppArmorConnectedPlug(spec *apparmo
 	if release.OnClassic {
 		// If we're running on classic NetworkManager will be part
 		// of the OS and will run unconfined.
-		new = "unconfined"
+		new = `"{NetworkManager,unconfined}"`
 	} else {
 		new = slot.LabelExpression()
 	}

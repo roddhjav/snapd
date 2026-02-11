@@ -76,28 +76,28 @@ dbus (receive)
     path=/org/freedesktop/login1
     interface=org.freedesktop.DBus.Properties
     member=PropertiesChanged
-    peer=(label=unconfined),
+    peer=(label="{systemd-logind,unconfined}"),
 
 dbus (receive)
     bus=system
     path=/org/freedesktop/login1
     interface=org.freedesktop.login1.Manager
     member={Session,User,Seat}New
-    peer=(label=unconfined),
+    peer=(label="{systemd-logind,unconfined}"),
 
 dbus (receive)
     bus=system
     path=/org/freedesktop/login1
     interface=org.freedesktop.login1.Manager
     member={Session,User,Seat}Removed
-    peer=(label=unconfined),
+    peer=(label="{systemd-logind,unconfined}"),
 
 dbus (receive)
     bus=system
     path=/org/freedesktop/login1
     interface=org.freedesktop.login1.Manager
     member=PrepareFor{Shutdow,Sleep}
-    peer=(label=unconfined),
+    peer=(label="{systemd-logind,unconfined}"),
 
 dbus (send)
     bus=system
